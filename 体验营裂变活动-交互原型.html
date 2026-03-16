@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>体验营裂变活动 - 交互原型</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --sidebar-bg: #001529;
+            --sidebar-width: 220px;
+            --primary-blue: #1890ff;
+            --bg-gray: #f0f2f5;
+            --header-height: 50px;
+            --success: #52c41a;
+            --warning: #faad14;
+            --danger: #ff4d4f;
+            --border-color: #e8e8e8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            display: flex;
+            height: 100vh;
+            background-color: var(--bg-gray);
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--sidebar-bg);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 18px;
+            font-weight: bold;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .menu {
+            flex: 1;
+            overflow-y: auto;
+            padding-top: 10px;
+        }
+
+        .menu-group {
+            margin-bottom: 10px;
+        }
+
+        .menu-title {
+            padding: 10px 20px;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.45);
+            text-transform: uppercase;
+        }
+
+        .menu-item {
+            padding: 12px 20px 12px 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            color: rgba(255, 255, 255, 0.65);
+            transition: all 0.3s;
+        }
+
+        .menu-item:hover {
+            color: #fff;
+        }
+
+        .menu-item.active {
+            background-color: var(--primary-blue);
+            color: #fff;
+        }
+
+        .menu-item i {
+            margin-right: 10px;
+            width: 16px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            height: var(--header-height);
+            background-color: #fff;
+            box-shadow: 0 1px 4px rgba(0, 21, 41, 0.08);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 10;
+        }
+
+        .breadcrumb {
+            color: rgba(0, 0, 0, 0.45);
+            font-size: 14px;
+        }
+
+        .breadcrumb span {
+            margin: 0 5px;
+        }
+
+        .breadcrumb .current {
+            color: rgba(0, 0, 0, 0.85);
+        }
+
+        .content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        /* Card */
+        .card {
+            background-color: #fff;
+            border-radius: 4px;
+            padding: 20px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            color: rgba(0, 0, 0, 0.65);
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            color: var(--primary-blue);
+        }
+
+        .tab.active {
+            color: var(--primary-blue);
+            border-bottom-color: var(--primary-blue);
+            font-weight: 500;
+        }
+
+        /* Form & Controls */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 6px 15px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-blue);
+            color: #fff;
+            border-color: var(--primary-blue);
+        }
+
+        .btn-primary:hover {
+            background-color: #40a9ff;
+            border-color: #40a9ff;
+        }
+
+        .input {
+            padding: 6px 11px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+            width: 200px;
+        }
+
+        .select {
+            padding: 6px 11px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 14px;
+            background: #fff;
+        }
+
+        /* Table */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: #fafafa;
+            color: rgba(0, 0, 0, 0.85);
+            font-weight: 500;
+        }
+
+        tr:hover td {
+            background-color: #fafafa;
+        }
+
+        .action-link {
+            color: var(--primary-blue);
+            cursor: pointer;
+            margin-right: 10px;
+            text-decoration: none;
+        }
+
+        /* Page Sections */
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal {
+            background: #fff;
+            border-radius: 4px;
+            width: 600px;
+            max-width: 90%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .modal-close {
+            cursor: pointer;
+            color: rgba(0,0,0,0.45);
+        }
+
+        .modal-body {
+            padding: 24px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            padding: 10px 16px;
+            border-top: 1px solid var(--border-color);
+            text-align: right;
+        }
+
+        .form-item {
+            margin-bottom: 20px;
+            display: flex;
+        }
+
+        .form-label {
+            width: 120px;
+            text-align: right;
+            padding-right: 12px;
+            line-height: 32px;
+        }
+        
+        .form-label.required::before {
+            content: "*";
+            color: var(--danger);
+            margin-right: 4px;
+        }
+
+        .form-control {
+            flex: 1;
+        }
+        
+        .form-text {
+            font-size: 12px;
+            color: rgba(0,0,0,0.45);
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">电销/体验营 CRM</div>
+        <div class="menu">
+            <div class="menu-group">
+                <div class="menu-title">电销CRM</div>
+                <div class="menu-item active" onclick="switchPage('activity-config', '电销CRM', '裂变活动配置')">
+                    <i class="fas fa-gift"></i> 裂变活动配置
+                </div>
+                <div class="menu-item" onclick="switchPage('user-details', '电销CRM', '用户参与明细')">
+                    <i class="fas fa-users"></i> 用户参与明细
+                </div>
+                <div class="menu-item" onclick="switchPage('win-details', '电销CRM', '活动中奖明细')">
+                    <i class="fas fa-trophy"></i> 活动中奖明细
+                </div>
+            </div>
+            <div class="menu-group">
+                <div class="menu-title">体验营CRM</div>
+                <div class="menu-item" onclick="switchPage('channel-config', '体验营CRM', '渠道获客链接/二维码')">
+                    <i class="fas fa-qrcode"></i> 渠道获客配置
+                </div>
+                <div class="menu-item" onclick="switchPage('current-customers', '体验营CRM', '当期客户')">
+                    <i class="fas fa-user-tie"></i> 当期客户
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+        <div class="header">
+            <div class="breadcrumb" id="breadcrumb">
+                <span>电销CRM</span> <span>/</span> <span class="current">裂变活动配置</span>
+            </div>
+        </div>
+        
+        <div class="content">
+            
+            <!-- Page 1: 裂变活动配置 -->
+            <div id="page-activity-config" class="page-section active">
+                <div class="card">
+                    <div class="tabs">
+                        <div class="tab" onclick="switchTab('activity', 'dianxiao')" id="tab-activity-dianxiao">电销</div>
+                        <div class="tab active" onclick="switchTab('activity', 'tiyanying')" id="tab-activity-tiyanying">体验营</div>
+                    </div>
+                    
+                    <div class="toolbar">
+                        <div class="filter-group">
+                            <input type="text" class="input" placeholder="活动名称">
+                            <select class="select">
+                                <option value="">活动状态</option>
+                                <option value="1">进行中</option>
+                                <option value="0">已结束</option>
+                            </select>
+                            <button class="btn btn-primary">查询</button>
+                        </div>
+                        <button class="btn btn-primary" onclick="openModal('addActivityModal')"><i class="fas fa-plus"></i> 新增活动</button>
+                    </div>
+                    
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>活动ID</th>
+                                    <th>活动名称</th>
+                                    <th>活动时间</th>
+                                    <th>状态</th>
+                                    <th>参与人数</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>ACT20231001</td>
+                                    <td>双十一体验营裂变拉新</td>
+                                    <td>2023-11-01 至 2023-11-15</td>
+                                    <td><span style="color: var(--success)">进行中</span></td>
+                                    <td>1,245</td>
+                                    <td>
+                                        <a class="action-link">编辑</a>
+                                        <a class="action-link">数据</a>
+                                        <a class="action-link" style="color: var(--danger)">下线</a>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>ACT20230905</td>
+                                    <td>秋季开学季裂变</td>
+                                    <td>2023-09-01 至 2023-09-30</td>
+                                    <td><span style="color: rgba(0,0,0,0.25)">已结束</span></td>
+                                    <td>3,420</td>
+                                    <td>
+                                        <a class="action-link">查看</a>
+                                        <a class="action-link">数据</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page 2: 用户参与明细 -->
+            <div id="page-user-details" class="page-section">
+                <div class="card">
+                    <div class="tabs">
+                        <div class="tab" onclick="switchTab('user', 'dianxiao')" id="tab-user-dianxiao">电销</div>
+                        <div class="tab active" onclick="switchTab('user', 'tiyanying')" id="tab-user-tiyanying">体验营</div>
+                    </div>
+                    
+                    <div class="toolbar">
+                        <div class="filter-group">
+                            <input type="text" class="input" placeholder="用户手机号/昵称">
+                            <select class="select">
+                                <option value="">是否购课</option>
+                                <option value="1">是</option>
+                                <option value="0">否</option>
+                            </select>
+                            <button class="btn btn-primary">查询</button>
+                            <button class="btn">导出</button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-wrapper">
+                        <table id="table-user-details">
+                            <thead>
+                                <tr>
+                                    <th>用户ID</th>
+                                    <th>手机号</th>
+                                    <th>参与活动</th>
+                                    <th>邀请人数</th>
+                                    <th>是否购课 (体验营>100元)</th>
+                                    <th>参与时间</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>U882910</td>
+                                    <td>138****1234</td>
+                                    <td>双十一体验营裂变拉新</td>
+                                    <td>5</td>
+                                    <td><span style="color: var(--success)">是</span></td>
+                                    <td>2023-11-05 14:20:00</td>
+                                </tr>
+                                <tr>
+                                    <td>U882915</td>
+                                    <td>139****5678</td>
+                                    <td>双十一体验营裂变拉新</td>
+                                    <td>2</td>
+                                    <td><span style="color: rgba(0,0,0,0.45)">否</span></td>
+                                    <td>2023-11-06 09:15:30</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page 3: 活动中奖明细 -->
+            <div id="page-win-details" class="page-section">
+                <div class="card">
+                    <div class="tabs">
+                        <div class="tab" onclick="switchTab('win', 'dianxiao')" id="tab-win-dianxiao">电销</div>
+                        <div class="tab active" onclick="switchTab('win', 'tiyanying')" id="tab-win-tiyanying">体验营</div>
+                    </div>
+                    
+                    <div class="toolbar">
+                        <div class="filter-group">
+                            <input type="text" class="input" placeholder="奖品名称">
+                            <select class="select">
+                                <option value="">发放状态</option>
+                                <option value="1">已发放</option>
+                                <option value="0">未发放</option>
+                            </select>
+                            <button class="btn btn-primary">查询</button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>中奖记录ID</th>
+                                    <th>用户手机号</th>
+                                    <th>活动名称</th>
+                                    <th>奖品名称</th>
+                                    <th>中奖时间</th>
+                                    <th>发放状态</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>W99201</td>
+                                    <td>138****1234</td>
+                                    <td>双十一体验营裂变拉新</td>
+                                    <td>50元话费充值卡</td>
+                                    <td>2023-11-05 15:30:00</td>
+                                    <td><span style="color: var(--success)">已发放</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page 4: 渠道获客链接/二维码 -->
+            <div id="page-channel-config" class="page-section">
+                <div class="card">
+                    <div class="tabs">
+                        <div class="tab">常规渠道配置</div>
+                        <div class="tab">研学渠道获客配置</div>
+                        <div class="tab active">裂变活动获客配置</div>
+                    </div>
+                    
+                    <div class="toolbar">
+                        <div class="filter-group">
+                            <input type="text" class="input" placeholder="配置名称">
+                            <button class="btn btn-primary">查询</button>
+                        </div>
+                        <button class="btn btn-primary"><i class="fas fa-plus"></i> 新增配置</button>
+                    </div>
+                    
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>配置名称</th>
+                                    <th>分配销售</th>
+                                    <th>自动打标签</th>
+                                    <th>自动备注</th>
+                                    <th>欢迎语配置</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>双十一裂变渠道</td>
+                                    <td>张三, 李四, 王五 (轮询)</td>
+                                    <td><span style="background:#e6f7ff;color:#1890ff;padding:2px 8px;border-radius:4px;font-size:12px;">双十一裂变</span></td>
+                                    <td>来自双十一裂变活动</td>
+                                    <td>已配置 (分时段)</td>
+                                    <td>
+                                        <a class="action-link">编辑</a>
+                                        <a class="action-link">获取链接/二维码</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page 5: 当期客户 -->
+            <div id="page-current-customers" class="page-section">
+                <div class="card">
+                    <div class="toolbar">
+                        <div class="filter-group">
+                            <input type="text" class="input" placeholder="客户姓名/手机号">
+                            <select class="select">
+                                <option value="">渠道来源</option>
+                                <option value="normal">常规渠道</option>
+                                <option value="liebianhuodong" selected>裂变活动 (liebianhuodong)</option>
+                            </select>
+                            <button class="btn btn-primary">查询</button>
+                            <button class="btn">高级筛选</button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>客户姓名</th>
+                                    <th>手机号</th>
+                                    <th>渠道来源</th>
+                                    <th>分配时间</th>
+                                    <th>跟进销售</th>
+                                    <th>倒计时(30天)</th>
+                                    <th>状态</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>李女士</td>
+                                    <td>138****1234</td>
+                                    <td>裂变活动</td>
+                                    <td>2023-11-05 14:20:00</td>
+                                    <td>张三</td>
+                                    <td><span style="color: var(--warning)">25天</span></td>
+                                    <td>未转化</td>
+                                </tr>
+                                <tr>
+                                    <td>王先生</td>
+                                    <td>139****5678</td>
+                                    <td>裂变活动</td>
+                                    <td>2023-10-10 09:15:30</td>
+                                    <td>李四</td>
+                                    <td><span style="color: var(--danger)">即将掉落公海</span></td>
+                                    <td>未转化</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal-overlay" id="addActivityModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">新增裂变活动 (体验营)</div>
+                <div class="modal-close" onclick="closeModal('addActivityModal')"><i class="fas fa-times"></i></div>
+            </div>
+            <div class="modal-body">
+                <div class="form-item">
+                    <div class="form-label required">活动名称</div>
+                    <div class="form-control">
+                        <input type="text" class="input" style="width: 100%;" placeholder="请输入活动名称">
+                    </div>
+                </div>
+                <div class="form-item">
+                    <div class="form-label required">视频观看时长</div>
+                    <div class="form-control">
+                        <input type="number" class="input" style="width: 120px;" value="0" min="0"> 秒
+                        <div class="form-text">支持输入0，即添加企微后不观看视频也算符合要求</div>
+                    </div>
+                </div>
+                <div class="form-item">
+                    <div class="form-label required">活动头图</div>
+                    <div class="form-control">
+                        <button class="btn"><i class="fas fa-upload"></i> 上传图片</button>
+                        <div class="form-text">体验营活动无需配置缩略图，点击直接进入活动首页</div>
+                    </div>
+                </div>
+                <div class="form-item">
+                    <div class="form-label required">活动时间</div>
+                    <div class="form-control" style="display: flex; gap: 10px; align-items: center;">
+                        <input type="date" class="input"> 至 <input type="date" class="input">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('addActivityModal')">取消</button>
+                <button class="btn btn-primary" onclick="closeModal('addActivityModal')">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation
+        function switchPage(pageId, breadcrumb1, breadcrumb2) {
+            // Update menu active state
+            document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            // Update breadcrumb
+            document.getElementById('breadcrumb').innerHTML = `<span>${breadcrumb1}</span> <span>/</span> <span class="current">${breadcrumb2}</span>`;
+            
+            // Show page
+            document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+            document.getElementById(`page-${pageId}`).classList.add('active');
+        }
+
+        // Tabs
+        function switchTab(page, tabType) {
+            // Update tab active state
+            document.getElementById(`tab-${page}-dianxiao`).classList.remove('active');
+            document.getElementById(`tab-${page}-tiyanying`).classList.remove('active');
+            document.getElementById(`tab-${page}-${tabType}`).classList.add('active');
+            
+            // Handle specific logic based on page and tab
+            if (page === 'user') {
+                const table = document.getElementById('table-user-details');
+                const thead = table.querySelector('thead tr');
+                
+                if (tabType === 'tiyanying') {
+                    // 体验营: Remove 历史付费总金额 (if it was there), change 是否购课 text
+                    thead.innerHTML = `
+                        <th>用户ID</th>
+                        <th>手机号</th>
+                        <th>参与活动</th>
+                        <th>邀请人数</th>
+                        <th>是否购课 (体验营>100元)</th>
+                        <th>参与时间</th>
+                    `;
+                } else {
+                    // 电销: Include 历史付费总金额, normal 是否购课
+                    thead.innerHTML = `
+                        <th>用户ID</th>
+                        <th>手机号</th>
+                        <th>参与活动</th>
+                        <th>邀请人数</th>
+                        <th>历史付费总金额</th>
+                        <th>是否购课</th>
+                        <th>参与时间</th>
+                    `;
+                }
+            }
+        }
+
+        // Modals
+        function openModal(id) {
+            document.getElementById(id).style.display = 'flex';
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+    </script>
+</body>
+</html>
